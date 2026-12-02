@@ -157,10 +157,11 @@ if [[ -n "${OSTORLAB_API_SCHEMA}" ]]; then
 fi
 
 # Add filtered url regexes as arguments if OSTORLAB_FILTERED_URL_REGEXES is set
-FILTERED_URL_REGEXES_ARGS=""
+FILTERED_URL_REGEXES_ARGS=()
 if [[ -n "${OSTORLAB_FILTERED_URL_REGEXES}" ]]; then
-  for filtered-url in ${OSTORLAB_FILTERED_URL_REGEXES}; do
-    FILTERED_URL_REGEXES_ARGS+="--filtered-url-regexes=${filtered-url} "
+  read -ra FILTERED_URL_REGEXES_ARRAY <<< "${OSTORLAB_FILTERED_URL_REGEXES}"
+  for filtered_url in "${FILTERED_URL_REGEXES_ARRAY[@]}"; do
+    FILTERED_URL_REGEXES_ARGS+=("--filtered-url-regexes=${filtered_url}")
   done
 fi
 
@@ -200,7 +201,7 @@ elif [[ "$PLATFORM" == "link" ]]; then
       ${SCAN_PROFILE} \
       ${SBOM_ARGS} \
       ${API_SCHEMA} \
-      ${FILTERED_URL_REGEXES_ARGS} \
+      "${FILTERED_URL_REGEXES_ARGS[@]}" \
       ${PROXY} \
       ${QPS} \
       ${CREDENTIALS_ARGS} \
